@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Pulse — concept prototype (Food for Thought 2.0)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/700.css">
+<style>
+:root{
+  --or:#FC8019;--or-d:#E46F0A;--or-l:#FFF1E6;--or-ll:#FFF8F2;
+  --ink:#282C3F;--ink2:#3D4152;--mut:#686B78;--mut2:#93959F;--line:#E9E9EB;--bg:#F1F1F6;
+  --gr:#1BA672;--gr-l:#E8F7F0;--veg:#0F8A65;--nv:#E43B4F;--amb:#DB7C00;--amb-l:#FFF4E0;--t0:#7E808C;
+  --r:16px;--sh:0 1px 2px rgba(40,44,63,.06),0 4px 14px rgba(40,44,63,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"DM Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#20222c;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:28px}
+/* demo guide */
+.guide{width:300px;color:#e8e9ef;align-self:center}
+.guide h1{font-size:22px;line-height:1.2;margin-bottom:6px}
+.guide h1 span{color:var(--or)}
+.guide p{color:#a9abb8;font-size:13px;line-height:1.5;margin-bottom:16px}
+.guide ol{list-style:none;counter-reset:s}
+.guide li{counter-increment:s;margin-bottom:6px}
+.guide li button{width:100%;text-align:left;padding:9px 12px 9px 40px;border-radius:10px;background:#2b2e3b;color:#e8e9ef;font-size:13px;position:relative;line-height:1.3}
+.guide li button:before{content:counter(s);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--or);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.guide li button:hover{background:#353949}
+.guide .reset{margin-top:10px;font-size:12px;color:#a9abb8;text-decoration:underline}
+.guide .disc{margin-top:18px;font-size:11px;color:#7d8090;line-height:1.5;border-top:1px solid #343747;padding-top:12px}
+/* phone */
+.phone{width:410px;height:864px;border-radius:52px;background:#0d0e12;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 2px #2c2e38;position:relative;flex:none}
+.screen{width:390px;height:844px;border-radius:42px;overflow:hidden;background:var(--bg);position:relative;display:flex;flex-direction:column}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:14px;font-weight:700;background:#fff;position:relative;z-index:5}
+.status .notch{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:120px;height:30px;border-radius:20px;background:#0d0e12}
+.status .icons{display:flex;gap:6px;align-items:center}
+.proto{flex:none;background:var(--ink);color:#fff;font-size:10.5px;text-align:center;padding:4px 8px;letter-spacing:.2px;z-index:5}
+.proto b{color:#FFB37A}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.nav{flex:none;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mut2);font-weight:500;width:72px}
+.nav button.on{color:var(--or)}
+.nav svg{width:22px;height:22px}
+/* common */
+.hdr{background:#fff;padding:10px 16px 12px;position:sticky;top:0;z-index:4}
+.loc{display:flex;align-items:center;justify-content:space-between}
+.loc .l1{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px}
+.loc .l2{font-size:12.5px;color:var(--mut);margin-top:1px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--or-l);color:var(--or-d);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sec{padding:14px 16px 4px}
+.sec h3{font-size:16px;font-weight:700;letter-spacing:-.1px}
+.sec .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #D4D5D9;border-radius:20px;padding:7px 12px;font-size:12.5px;font-weight:500;background:#fff;color:var(--ink2);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip.on{border-color:var(--or);background:var(--or-l);color:var(--or-d)}
+.chip .x{font-size:14px;line-height:1}
+.win{display:flex;gap:8px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.win::-webkit-scrollbar{display:none}
+.wbtn{flex:none;background:#fff;border-radius:14px;padding:9px 12px;min-width:92px;text-align:left;border:1.5px solid transparent;box-shadow:var(--sh)}
+.wbtn .t{font-weight:700;font-size:14px}
+.wbtn .n{font-size:11px;color:var(--mut);margin-top:1px}
+.wbtn.on{border-color:var(--or);background:var(--or-ll)}
+.wbtn.off{opacity:.55}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh)}
+.hero{margin:12px 16px 0;padding:16px;border-radius:20px;background:linear-gradient(135deg,#FC8019 0%,#FF5A1F 100%);color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{content:"";position:absolute;right:30px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .k{font-size:11px;font-weight:700;letter-spacing:1px;opacity:.9;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.hero h2{font-size:21px;line-height:1.2;margin:6px 0 6px;max-width:290px;position:relative;z-index:1}
+.hero p{font-size:12.5px;opacity:.95;max-width:300px;line-height:1.4;position:relative;z-index:1}
+.hero .stats{display:flex;gap:16px;margin-top:12px;position:relative;z-index:1}
+.hero .stats div{font-size:11px;opacity:.95}
+.hero .stats b{display:block;font-size:17px}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pd 1.6s infinite}
+@keyframes pd{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.entry{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 16px 0}
+.entry button{background:#fff;border-radius:16px;padding:12px;text-align:left;box-shadow:var(--sh);display:flex;gap:10px;align-items:center}
+.entry .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.entry .ic svg{width:22px;height:22px}
+.entry b{font-size:13.5px;display:block}
+.entry span{font-size:11px;color:var(--mut)}
+.match{margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:var(--sh);display:flex;gap:12px;align-items:center;border:1px solid #F3E2D3}
+.match .ai{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+.match .ai svg{width:22px;height:22px}
+.match .tx{font-size:12px;color:var(--ink2);line-height:1.35}
+.match .tx b{color:var(--ink)}
+.match .go{flex:none;font-size:12px;font-weight:700;color:var(--or)}
+/* drop card */
+.drops{padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.drop{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.drop .top{display:flex;gap:12px}
+.thumb{width:68px;height:68px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.thumb svg{width:38px;height:38px;position:relative;z-index:1}
+.thumb:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.18);right:-40px;bottom:-40px}
+.drop .nm{font-weight:700;font-size:15.5px;line-height:1.2}
+.drop .meta{font-size:12px;color:var(--mut);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.drop .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--mut2)}
+.rating{display:inline-flex;align-items:center;gap:3px;background:var(--gr);color:#fff;font-weight:700;font-size:11px;padding:2px 6px;border-radius:6px}
+.prog{position:relative}
+.bar{height:8px;border-radius:8px;background:#EEEEF2;position:relative;overflow:visible}
+.bar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#FFB37A,var(--or));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar .tick{position:absolute;top:-3px;width:2px;height:14px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #D4D5D9}
+.prog .lab{display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;color:var(--mut)}
+.prog .lab b{color:var(--ink)}
+.tier{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px}
+.tier.t0{background:#F0F0F3;color:var(--t0)}
+.tier.t1{background:var(--amb-l);color:var(--amb)}
+.tier.t2{background:var(--gr-l);color:var(--gr)}
+.tier.t3{background:var(--or-l);color:var(--or-d)}
+.drop .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:9px}
+.drop .foot .cd{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.drop .foot .cd b{color:var(--ink)}
+.btn{background:var(--or);color:#fff;font-weight:700;border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 2px 6px rgba(252,128,25,.35)}
+.btn.sm{padding:7px 14px;font-size:13px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--or);border:1.5px solid var(--or);box-shadow:none}
+.btn.dark{background:var(--ink);box-shadow:none}
+.btn.block{width:100%;padding:14px;font-size:15px}
+.btn[disabled]{opacity:.45;box-shadow:none}
+.empty{padding:28px 20px;text-align:center;color:var(--mut);font-size:13px}
+/* sub-page header */
+.sh{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 8px;background:#fff;position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line)}
+.sh .back{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sh .back svg{width:22px;height:22px}
+.sh .tt{font-weight:700;font-size:16px;line-height:1.15}
+.sh .ts{font-size:11.5px;color:var(--mut)}
+.sh .r{margin-left:auto}
+/* drop detail */
+.dhead{background:#fff;padding:14px 16px 14px;border-bottom:8px solid var(--bg)}
+.dhead .row{display:flex;gap:12px;align-items:center}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rung{border-radius:12px;padding:9px 8px;background:#F7F7F9;border:1.5px solid transparent;text-align:left}
+.rung .q{font-size:10.5px;color:var(--mut);font-weight:500}
+.rung .v{font-size:13px;font-weight:700;margin-top:2px;line-height:1.2}
+.rung.done{background:var(--gr-l);border-color:#BDE7D5}
+.rung.done .v{color:var(--gr)}
+.rung.next{background:var(--or-ll);border-color:#FFD2AE}
+.rung.next .v{color:var(--or-d)}
+.blk{background:#fff;padding:14px 16px;border-bottom:8px solid var(--bg)}
+.blk h4{font-size:14.5px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.blk h4 small{font-size:12px;color:var(--mut);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--or)}
+.rng{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:2px}
+.pts{display:flex;flex-direction:column;gap:8px}
+.pt{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);text-align:left;width:100%}
+.pt.on{border-color:var(--or);background:var(--or-ll)}
+.pt .rad{width:18px;height:18px;border-radius:50%;border:2px solid #C3C4CA;flex:none;position:relative}
+.pt.on .rad{border-color:var(--or)}
+.pt.on .rad:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--or)}
+.pt b{font-size:13.5px;display:block}
+.pt span{font-size:11.5px;color:var(--mut)}
+.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .info{flex:1;min-width:0}
+.vb{width:14px;height:14px;border:1.5px solid;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-2px;margin-right:4px}
+.vb i{width:6px;height:6px;border-radius:50%}
+.vb.v{border-color:var(--veg)}.vb.v i{background:var(--veg)}
+.vb.n{border-color:var(--nv)}.vb.n i{background:var(--nv)}
+.item .in{font-weight:700;font-size:14px;margin-top:2px}
+.item .ip{font-size:13.5px;margin-top:2px}
+.item .idesc{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.35}
+.badge{display:inline-block;font-size:10px;font-weight:700;color:var(--gr);background:var(--gr-l);border-radius:6px;padding:2px 6px;margin-top:5px}
+.item .addw{flex:none;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ipic{width:96px;height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative}
+.ipic svg{width:34px;height:34px}
+.add{margin-top:-14px;background:#fff;border:1px solid #D4D5D9;color:var(--gr);font-weight:800;font-size:14px;border-radius:9px;width:84px;height:32px;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-around;position:relative;z-index:1}
+.over{opacity:.38}
+.over .add{pointer-events:none}
+.sticky{position:sticky;bottom:0;z-index:6;padding:10px 12px 12px;background:linear-gradient(180deg,rgba(241,241,246,0),var(--bg) 30%)}
+.cartbar{background:var(--gr);color:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;width:100%;box-shadow:0 6px 16px rgba(27,166,114,.35)}
+.cartbar .a{font-size:12.5px;text-align:left}
+.cartbar .a b{font-size:15px;display:block}
+.cartbar .b{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.toggle{display:flex;gap:8px;flex-wrap:wrap}
+/* pool */
+.poolhero{background:#fff;padding:18px 16px 16px;text-align:center;border-bottom:8px solid var(--bg)}
+.ring{width:190px;height:190px;margin:4px auto 6px;position:relative}
+.ring svg{width:190px;height:190px;transform:rotate(-90deg)}
+.ring .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num{font-size:46px;font-weight:700;letter-spacing:-1px;line-height:1}
+.ring .of{font-size:11.5px;color:var(--mut);margin-top:4px;max-width:112px;text-align:center;line-height:1.25}
+.ring .tg{margin-top:8px}
+.cdbig{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:500}
+.cdbig b{font-variant-numeric:tabular-nums}
+.joiners{display:flex;justify-content:center;margin-top:12px}
+.jn{width:30px;height:30px;border-radius:50%;border:2px solid #fff;margin-left:-8px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}
+.jn.more{background:#EEEEF2;color:var(--mut)}
+.feed{font-size:12px;color:var(--mut);margin-top:8px;min-height:16px}
+.feed b{color:var(--ink)}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0}
+.kv .k{color:var(--ink2)}
+.kv .s{text-decoration:line-through;color:var(--mut2);margin-right:6px;font-size:12.5px}
+.kv.tot{border-top:1px dashed #D4D5D9;margin-top:6px;padding-top:10px;font-weight:700;font-size:15px}
+.kv .g{color:var(--gr);font-weight:700}
+.note{display:flex;gap:10px;padding:12px;border-radius:12px;font-size:12px;line-height:1.4;color:var(--ink2)}
+.note svg{width:18px;height:18px;flex:none;margin-top:1px}
+.note.g{background:var(--gr-l)}
+.note.o{background:var(--or-ll)}
+.note.b{background:#EEF1FB}
+.note b{color:var(--ink)}
+.pay{display:flex;flex-direction:column;gap:8px}
+.pm{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;text-align:left;width:100%}
+.pm.on{border-color:var(--or);background:var(--or-ll)}
+.pm .lg{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+.pm b{font-size:13.5px;display:block}
+.pm span{font-size:11.5px;color:var(--mut)}
+/* tracking */
+.map{height:190px;background:#E9EEF2;position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.steps{padding:6px 0}
+.st{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.st:last-child{padding-bottom:0}
+.st:before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+.st:last-child:before{display:none}
+.st.done:before{background:var(--gr)}
+.st .dt{width:24px;height:24px;border-radius:50%;border:2px solid #D4D5D9;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;z-index:1}
+.st.done .dt{background:var(--gr);border-color:var(--gr)}
+.st.cur .dt{border-color:var(--or);box-shadow:0 0 0 4px rgba(252,128,25,.18)}
+.st.cur .dt:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--or)}
+.st .dt svg{width:13px;height:13px}
+.st b{font-size:13.5px;display:block}
+.st span{font-size:11.5px;color:var(--mut);line-height:1.35;display:block;margin-top:1px}
+.st .tm{margin-left:auto;font-size:11.5px;color:var(--mut);flex:none}
+.otp{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:16px;padding:14px 16px;margin-top:4px}
+.otp .code{font-size:30px;font-weight:700;letter-spacing:6px}
+.otp small{font-size:11.5px;color:#C6C7CF;display:block}
+.toast{visibility:hidden;position:absolute;left:12px;right:12px;top:52px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;z-index:20;transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.toast.show{transform:translateY(0);visibility:visible}
+.toast .ti{width:36px;height:36px;border-radius:10px;background:var(--or);display:flex;align-items:center;justify-content:center;flex:none}
+.toast .ti svg{width:20px;height:20px}
+.toast b{font-size:13px;display:block}
+.toast span{font-size:12px;color:var(--mut)}
+.done-card{text-align:center;padding:22px 16px}
+.done-card .big{width:64px;height:64px;border-radius:50%;background:var(--gr);margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.done-card .big svg{width:34px;height:34px}
+.stars{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.stars button svg{width:30px;height:30px}
+/* tables */
+.tcard{background:#fff;border-radius:18px;box-shadow:var(--sh);overflow:hidden;text-align:left;width:100%}
+.tcard .img{height:96px;position:relative;display:flex;align-items:flex-end;padding:10px 12px}
+.tcard .img .off{position:absolute;top:10px;left:10px;background:#fff;color:var(--or-d);font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px}
+.tcard .img .pp{color:#fff;font-weight:700;font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.tcard .img .pp small{font-size:12px;font-weight:500}
+.tcard .bd{padding:10px 12px 12px}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.slot{border:1.5px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px;font-weight:700;color:var(--ink2);background:#fff}
+.slot.on{border-color:var(--or);background:var(--or-l);color:var(--or-d)}
+.slot.full{color:var(--mut2);text-decoration:line-through;background:#F7F7F9}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;font-size:18px;color:var(--or)}
+.stepper b{font-size:18px;min-width:22px;text-align:center}
+.ppl{display:flex;flex-direction:column}
+.pp{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pp:last-child{border-bottom:0}
+.pp .av{width:32px;height:32px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.pp b{font-size:13.5px}
+.pp .s{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px}
+.s.paid{background:var(--gr-l);color:var(--gr)}
+.s.wait{background:#F0F0F3;color:var(--mut)}
+.modal{position:absolute;inset:0;background:rgba(20,22,30,.45);z-index:30;display:flex;align-items:flex-end}
+.sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;padding:18px 16px 18px;max-height:88%;overflow:auto}
+.sheet h3{font-size:17px;margin-bottom:4px}
+.sheet .sub{font-size:12.5px;color:var(--mut);margin-bottom:12px}
+.share{background:#F7F7F9;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.45;color:var(--ink2);margin-bottom:12px}
+.apps{display:flex;gap:16px;margin-bottom:14px}
+.apps div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut)}
+.apps i{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(860px) rotate(540deg);opacity:.2}}
+.unlock{position:absolute;left:16px;right:16px;top:120px;background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;z-index:26;display:flex;gap:12px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.3);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.unlock .ui{width:40px;height:40px;border-radius:12px;background:var(--or);display:flex;align-items:center;justify-content:center;flex:none}
+.unlock b{font-size:14px;display:block}
+.unlock span{font-size:12px;color:#C6C7CF}
+.me-stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.me-stat div{background:#F7F7F9;border-radius:12px;padding:10px;font-size:11px;color:var(--mut)}
+.me-stat b{display:block;font-size:17px;color:var(--ink)}
+.pad{padding:12px 16px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.small{font-size:11.5px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+body.shot{background:transparent}
+body.shot .stage{padding:0;gap:0;min-height:auto;display:block}
+body.shot .guide{display:none}
+body.shot .phone{box-shadow:none}
+body.shot *{animation:none!important;transition:none!important}
+@media (max-width:820px){.guide{display:none}.stage{padding:0}.phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}.screen{width:100%;height:100%;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="guide">
+    <h1>Campus <span>Pulse</span> · demo</h1>
+    <p>A proposed Swiggy capability for Food for Thought 2.0. Students order on their own, pay only for themselves, and collect at one campus point at a set time. Delivery fees drop as more of the campus joins the same drop.</p>
+    <ol>
+      <li><button data-go="home">Home: meal windows, budget filters, open drops</button></li>
+      <li><button data-go="drop" data-drop="d1">Join a drop: pick under budget and a Pulse Point</button></li>
+      <li><button data-go="pool">Live demand pool: watch tiers unlock</button></li>
+      <li><button data-go="checkout">Checkout: pay only your share, never more than normal</button></li>
+      <li><button data-go="track">Tracking: batch cooked, one rider, handoff code</button></li>
+      <li><button data-go="tables">Pulse Tables: off-peak group tables, each pays own share</button></li>
+    </ol>
+    <button class="reset" data-act="reset">Reset demo</button>
+    <div class="disc">Concept prototype. Restaurants, ratings, students, counts and prices are illustrative prototype data. No real orders or payments are made. Not an official Swiggy product.</div>
+  </aside>
+  <div class="phone"><div class="screen" id="screen">
+    <div class="status"><span id="clock">12:16</span><div class="notch"></div><div class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#282C3F"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#282C3F"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#282C3F"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#282C3F"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#282C3F"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#282C3F"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#282C3F"/></svg>
+    </div></div>
+    <div class="proto"><b>CONCEPT PROTOTYPE</b> · illustrative data · no real orders or payments</div>
+    <div class="view" id="view"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="toast" id="toast"><div class="ti"></div><div><b></b><span></span></div></div>
+  </div></div>
+</div>
+<script>
+/* ---------- icons ---------- */
+const I={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="#282C3F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ pin:'<svg width="18" height="18" viewBox="0 0 24 24" fill="#FC8019"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>',
+ chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#282C3F" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+ clock:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ star:'<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.4 21.7l1.8-7.3L1.5 9.5 9 8.9z"/></svg>',
+ starO:(f)=>`<svg viewBox="0 0 24 24" fill="${f?'#FC8019':'none'}" stroke="#FC8019" stroke-width="1.8"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.4 21.7l1.8-7.3L1.5 9.5 9 8.9z"/></svg>`,
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
+ drops:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" stroke-opacity=".55"/><circle cx="12" cy="12" r="10.5" stroke-opacity=".25"/></svg>',
+ table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h18M6 9v11M18 9v11M8 5h8"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ spark:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="#FC8019" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ people:'<svg viewBox="0 0 24 24" fill="none" stroke="#7B4DD6" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 15c2.8-.3 5 1.3 6 4.5"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="#1BA672" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="#E46F0A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ infob:'<svg viewBox="0 0 24 24" fill="none" stroke="#4A63C9" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ share:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 7V6a6 6 0 0112 0v1h2l1 14H3L4 7zm2 0h8V6a4 4 0 00-8 0z"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4 9 8 12 8zm0 0s2-5 4.5-4S15 8 12 8z"/></svg>'
+};
+const FOOD={
+ bowl:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22h36c0 10-8 17-18 17S6 32 6 22z"/><path d="M16 22c0-4 3-7 6-7M24 22c0-5 4-9 9-9"/><path d="M18 39h12"/></svg>',
+ thali:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="24" cy="24" r="17"/><circle cx="17" cy="19" r="4"/><circle cx="29" cy="17" r="3.5"/><circle cx="30" cy="29" r="4.5"/><path d="M14 29c2 2 5 3 8 2"/></svg>',
+ biryani:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M8 26h32l-3 12H11z"/><path d="M12 26c0-7 5-12 12-12s12 5 12 12"/><path d="M24 14V9M20 10l4-3 4 3"/></svg>',
+ wrap:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><path d="M10 34L30 10l8 8-20 24z"/><path d="M30 10c3 0 8 5 8 8M16 26l6 6M21 20l7 7"/></svg>',
+ dosa:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 30c10-12 28-16 38-6"/><path d="M5 30l38-6"/><circle cx="14" cy="38" r="4"/><circle cx="34" cy="38" r="4"/></svg>',
+ noodle:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M8 24h32c0 8-7 14-16 14S8 32 8 24z"/><path d="M16 24c0-6 2-12 4-16M22 24c0-6 2-12 4-16M33 6l-6 18M38 8l-8 16"/></svg>',
+ chai:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M10 18h22v12a9 9 0 01-9 9h-4a9 9 0 01-9-9z"/><path d="M32 22h3a4 4 0 010 8h-3M16 8c0 3 2 3 2 6M23 8c0 3 2 3 2 6"/></svg>',
+ salad:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 24h36c0 9-8 15-18 15S6 33 6 24z"/><path d="M14 24c-1-5 2-9 6-9 0 4-2 7-6 9zM24 24c0-6 4-10 9-10-1 5-4 9-9 10zM20 24c1-3 3-5 6-5"/></svg>',
+ cafe:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M8 20h32M12 20l3 18h18l3-18M18 20v-5a6 6 0 0112 0v5"/></svg>'
+};
+const GRAD={bowl:['#2E9E7E','#5BC49E'],thali:['#D9822B','#F2B05E'],biryani:['#B8571E','#E88B3E'],wrap:['#C2410C','#F97316'],dosa:['#A16207','#E0A82E'],noodle:['#B91C1C','#EF5350'],chai:['#7C4A2D','#B07A52'],salad:['#3F8F3A','#7CC06F'],cafe:['#6D4AB8','#9B7AE0']};
+const thumb=(k,w=68,h=68)=>`<div class="thumb" style="width:${w}px;height:${h}px;background:linear-gradient(135deg,${GRAD[k][0]},${GRAD[k][1]})">${FOOD[k]}</div>`;
+
+/* ---------- prototype data (illustrative, fictional restaurants) ---------- */
+const PFEE=17.58, STD_DEL=15;
+const TIERS=[{n:0,fee:15,lab:'Standard fee',cls:'t0'},{n:5,fee:5,lab:'₹5 delivery',cls:'t1'},{n:10,fee:0,lab:'Free delivery',cls:'t2'},{n:15,fee:0,bundle:.10,lab:'Free + 10% Drop Bundle',cls:'t3'}];
+const tierOf=n=>n>=15?3:n>=10?2:n>=5?1:0;
+const POINTS={g1:{n:'Pulse Point · Gate 1',d:'Main gate, V.L. Mehta Road · 2 min walk from SBM'},g2:{n:'Pulse Point · Gate 2',d:'Side gate near the library block · 3 min walk'},pg:{n:'Pulse Point · Juhu PG cluster',d:'Corner of the PG lane, near the bus stop · evening & night drops'}};
+const R={
+ r1:{n:'Juhu Bowl Co.',c:'Rice bowls · Healthy',k:'bowl',rt:4.4,km:1.2,menu:[
+   {id:'a',n:'Rajma Chawal Bowl',p:119,v:1,d:'Slow-cooked rajma, jeera rice, onion salad',tw:1},
+   {id:'b',n:'Paneer Tikka Rice Bowl',p:149,v:1,d:'Tandoori paneer, makhani gravy, rice, pickled onion',tw:1},
+   {id:'c',n:'Dal Khichdi Bowl',p:109,v:1,d:'Moong dal khichdi, ghee, papad · Jain option',tw:1,jain:1},
+   {id:'d',n:'Chicken Tikka Bowl',p:169,v:0,d:'Charred chicken tikka, rice, mint chutney',tw:1},
+   {id:'e',n:'Masala Chaas',p:35,v:1,d:'Spiced buttermilk, 250 ml',tw:1},
+   {id:'f',n:'Gulab Jamun (2 pc)',p:40,v:1,d:'Warm, in a sealed cup',tw:1}]},
+ r2:{n:'Parle Paratha Point',c:'North Indian · Thalis',k:'thali',rt:4.2,km:0.9,menu:[
+   {id:'a',n:'Aloo Paratha + Curd',p:99,v:1,d:'Two parathas, curd, achaar',tw:1},
+   {id:'b',n:'Mini Thali',p:139,v:1,d:'2 roti, dal, sabzi, rice, salad',tw:1},
+   {id:'c',n:'Paneer Paratha',p:129,v:1,d:'With butter and green chutney',tw:1},
+   {id:'d',n:'Sweet Lassi',p:45,v:1,d:'300 ml',tw:1}]},
+ r3:{n:'Bombay Biryani Box',c:'Biryani · Mughlai',k:'biryani',rt:4.3,km:1.6,menu:[
+   {id:'a',n:'Veg Dum Biryani',p:149,v:1,d:'Single-serve handi, raita',tw:1},
+   {id:'b',n:'Egg Biryani',p:169,v:0,d:'Two eggs, salan',tw:1},
+   {id:'c',n:'Chicken Dum Biryani',p:189,v:0,d:'Boneless, salan, raita',tw:1}]},
+ r4:{n:'Wrap Theory',c:'Rolls · Wraps',k:'wrap',rt:4.1,km:1.1,menu:[
+   {id:'a',n:'Aloo Tikki Wrap',p:99,v:1,d:'Crispy tikki, mint mayo',tw:1},
+   {id:'b',n:'Paneer Kathi Roll',p:119,v:1,d:'Laccha onions, green chutney',tw:1},
+   {id:'c',n:'Chicken Tikka Roll',p:139,v:0,d:'Double egg layer',tw:1},
+   {id:'d',n:'Cold Coffee',p:69,v:1,d:'300 ml',tw:1}]},
+ r5:{n:'Udupi Tiffin House',c:'South Indian',k:'dosa',rt:4.5,km:0.7,menu:[
+   {id:'a',n:'Idli Vada (2+1)',p:79,v:1,d:'Sambar and two chutneys',tw:1},
+   {id:'b',n:'Masala Dosa',p:89,v:1,d:'Packed flat, sambar on the side',tw:0},
+   {id:'c',n:'Mini Meals',p:129,v:1,d:'Rice, sambar, rasam, poriyal, curd',tw:1},
+   {id:'d',n:'Filter Coffee',p:35,v:1,d:'Sealed cup',tw:1}]},
+ r6:{n:'Hakka Street',c:'Indo-Chinese',k:'noodle',rt:4.0,km:1.8,menu:[
+   {id:'a',n:'Veg Hakka Noodles',p:129,v:1,d:'Wok-tossed, spring onion',tw:1},
+   {id:'b',n:'Chilli Paneer Dry',p:149,v:1,d:'Six pieces',tw:1},
+   {id:'c',n:'Chicken Fried Rice',p:159,v:0,d:'Egg, chicken, burnt garlic',tw:1}]},
+ r7:{n:'Café Irani Corner',c:'Chai · Snacks',k:'chai',rt:4.6,km:0.8,menu:[
+   {id:'a',n:'Bun Maska + Chai',p:59,v:1,d:'Classic Irani pairing',tw:1},
+   {id:'b',n:'Vada Pav (2 pc)',p:49,v:1,d:'Dry garlic chutney',tw:1},
+   {id:'c',n:'Keema Pav',p:129,v:0,d:'Mutton keema, two pav',tw:1},
+   {id:'d',n:'Mawa Cake',p:40,v:1,d:'One slice',tw:1}]},
+ r8:{n:'Green Fork Salads',c:'Salads · High protein',k:'salad',rt:4.3,km:1.4,menu:[
+   {id:'a',n:'Chickpea Power Salad',p:139,v:1,d:'18 g protein',tw:1},
+   {id:'b',n:'Grilled Chicken Salad',p:179,v:0,d:'28 g protein',tw:1},
+   {id:'c',n:'Fruit Bowl',p:99,v:1,d:'Seasonal cut fruit',tw:1}]}
+};
+const WINDOWS=[
+ {id:'lunch',t:'1:15 PM',n:'Lunch',cut:'12:40',cutMin:24},
+ {id:'snack',t:'4:45 PM',n:'Snack break',cut:'4:10',cutMin:234},
+ {id:'dinner',t:'8:15 PM',n:'Dinner · PG',cut:'7:30',cutMin:434},
+ {id:'late',t:'11:15 PM',n:'Late night',cut:'',cutMin:null,off:'Exam weeks only'}];
+const BASE_DROPS=[
+ {id:'d1',r:'r1',w:'lunch',pt:'g1',j:12,match:86},
+ {id:'d2',r:'r3',w:'lunch',pt:'g1',j:16,match:74},
+ {id:'d3',r:'r2',w:'lunch',pt:'g1',j:7,match:68},
+ {id:'d4',r:'r5',w:'lunch',pt:'g1',j:9,match:71},
+ {id:'d5',r:'r4',w:'lunch',pt:'g2',j:4,match:52},
+ {id:'d6',r:'r6',w:'lunch',pt:'g2',j:6,match:48},
+ {id:'d7',r:'r8',w:'lunch',pt:'g1',j:5,match:63},
+ {id:'d8',r:'r7',w:'snack',pt:'g1',j:14,match:80},
+ {id:'d9',r:'r4',w:'snack',pt:'g1',j:5,match:55},
+ {id:'d10',r:'r2',w:'dinner',pt:'pg',j:11,match:77},
+ {id:'d11',r:'r3',w:'dinner',pt:'pg',j:8,match:66}];
+const TABLES=[
+ {id:'t1',n:'Cinnamon Courtyard',a:'Juhu · Café · 1.9 km',pp:349,reg:520,inc:'1 main + 1 drink + shared starter',k:'cafe',slots:['3:00','3:30','4:00','4:30','5:00'],full:['3:00'],max:10},
+ {id:'t2',n:'Little Kerala Kitchen',a:'Vile Parle E · Kerala · 2.4 km',pp:299,reg:430,inc:'Meals + payasam + lime soda',k:'thali',slots:['3:00','3:30','4:00','5:00','5:30'],full:[],max:8},
+ {id:'t3',n:'Bandra Bao House',a:'Santacruz W · Asian · 3.1 km',pp:449,reg:690,inc:'2 bao + 1 bowl + iced tea',k:'noodle',slots:['3:30','4:00','4:30','5:30'],full:['4:00'],max:12},
+ {id:'t4',n:'Slice Lab',a:'Juhu · Pizza · 1.5 km',pp:329,reg:480,inc:'Personal pizza + garlic bread + soda',k:'cafe',slots:['3:00','4:00','4:30','5:00','5:30'],full:[],max:12}];
+const JN_COLORS=['#7B4DD6','#2E9E7E','#E46F0A','#4A63C9','#C2410C','#0F8A65','#B91C1C','#A16207'];
+const JN_TAG=['SBM · 1st yr','MPSTME · 3rd yr','ASMSOC · 2nd yr','Law · 4th yr','SBM · MBA','Economics · 2nd yr','Design · 1st yr','Science · 3rd yr'];
+
+/* ---------- state ---------- */
+let S;
+function fresh(){
+  S={screen:'home',hist:[],win:'lunch',budget:'all',veg:false,cuis:'all',drops:JSON.parse(JSON.stringify(BASE_DROPS)),
+    cur:'d1',cart:{},bmax:200,pref:'all',pt:'g1',joined:null,paid:false,pay:'upi',track:0,rating:0,standing:false,
+    tbudget:400,tsize:6,tday:'Thu',ttable:null,tslot:null,tbooked:false,modal:null,feed:'',cdSec:24*60+12,unlock:null,
+    myDrops:[{r:'r5',w:'Yesterday · Lunch',saved:15,n:12},{r:'r7',w:'Mon · Snack',saved:30,n:17},{r:'r1',w:'Fri · Lunch',saved:15,n:11}]};
+}
+fresh();
+const $=s=>document.querySelector(s);
+const drop=id=>S.drops.find(d=>d.id===(id||S.cur));
+const rupee=v=>'₹'+(Math.round(v*100)/100).toLocaleString('en-IN',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const cartTotal=()=>{const d=drop();return Object.entries(S.cart).reduce((s,[k,q])=>s+R[d.r].menu.find(m=>m.id===k).p*q,0)};
+const cartCount=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+const mmss=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function go(sc,push=true){ if(push&&S.screen!==sc)S.hist.push(S.screen); S.screen=sc; S.modal=null; render(); $('#view').scrollTop=0; }
+function back(){ S.screen=S.hist.pop()||'home'; S.modal=null; render(); }
+
+/* ---------- components ---------- */
+function progress(j,big){
+  const max=18,pct=Math.min(100,j/max*100);
+  const ticks=[5,10,15].map(t=>`<span class="tick" style="left:calc(${t/max*100}% - 1px)"></span>`).join('');
+  const t=tierOf(j),next=TIERS[t+1];
+  const lab=next?`<span><b>${next.n-j} more</b> → ${next.lab}</span>`:`<span><b>Top tier unlocked</b></span>`;
+  return `<div class="prog"><div class="bar"><div class="fill" style="width:${pct}%"></div>${ticks}</div><div class="lab"><span><b>${j} joined</b> · ${['standard fee','₹5 delivery','free delivery','free + 10% off'][t]}</span>${lab}</div></div>`;
+}
+const tierChip=j=>{const t=tierOf(j);return `<span class="tier ${TIERS[t].cls}">${t?'Tier '+t+' · ':''}${TIERS[t].lab}</span>`};
+function minPrice(r){return Math.min(...R[r].menu.filter(m=>m.p>=79||R[r].k==='chai').map(m=>m.p))}
+function dropCard(d){
+  const r=R[d.r],w=WINDOWS.find(x=>x.id===d.w),mine=S.joined===d.id;
+  const cd=d.w==='lunch'?`Closes in <b>${mmss(S.cdSec-(d.id==='d1'?0:0))}</b>`:`Order by <b>${w.cut}</b>`;
+  return `<button class="drop" data-act="open" data-id="${d.id}">
+   <div class="top">${thumb(r.k)}<div style="flex:1;min-width:0">
+     <div class="row"><div class="nm">${r.n}</div><span class="sp"></span><span class="rating">${I.star}${r.rt}</span></div>
+     <div class="meta">${r.c}<span class="dot"></span>from ₹${minPrice(d.r)}<span class="dot"></span>${r.km} km</div>
+     <div class="meta" style="margin-top:5px">${tierChip(d.j)}${mine?'<span class="tier t2">You\'re in</span>':''}</div>
+   </div></div>
+   ${progress(d.j)}
+   <div class="foot"><span class="cd">${I.clock}${cd} · ${POINTS[d.pt].n.replace('Pulse Point · ','')}</span><span class="btn sm">${mine?'View':'Join drop'}</span></div>
+  </button>`;
+}
+function header(){
+  return `<div class="hdr"><div class="loc"><div><div class="l1">${I.pin}NMIMS Mumbai ${I.chev}</div><div class="l2">Vile Parle West · SBM block · Campus Pulse is live</div></div><button class="avatar" data-go="me">A</button></div></div>`;
+}
+function nav(){
+  const items=[['home','Pulse',I.home],['mydrops','My drops',I.drops],['tables','Tables',I.table],['me','You',I.me]];
+  const on={home:'home',drop:'home',pool:'home',checkout:'home',track:'mydrops',mydrops:'mydrops',tables:'tables',tablebook:'tables',me:'me',create:'home'}[S.screen];
+  $('#nav').innerHTML=items.map(([id,l,ic])=>`<button class="${on===id?'on':''}" data-go="${id}" data-root="1">${ic}${l}</button>`).join('');
+}
+
+/* ---------- screens ---------- */
+const V={};
+V.home=()=>{
+  const w=WINDOWS.find(x=>x.id===S.win);
+  let list=S.drops.filter(d=>d.w===S.win);
+  if(S.budget!=='all'){const [lo,hi]=S.budget.split('-').map(Number);list=list.filter(d=>{const m=minPrice(d.r);return m>=lo&&m<=hi})}
+  if(S.veg)list=list.filter(d=>R[d.r].menu.some(m=>m.v));
+  if(S.cuis!=='all')list=list.filter(d=>R[d.r].k===S.cuis);
+  list.sort((a,b)=>b.match-a.match);
+  const best=S.drops.find(d=>d.id==='d1');
+  const total=S.drops.reduce((s,d)=>s+d.j,0)+187;
+  return `${header()}
+  <div class="hero"><div class="k"><span class="pulse-dot"></span>Campus Pulse · live</div>
+   <h2>Order before the cut-off. Collect at the gate. Pay less as campus joins.</h2>
+   <p>You pay only for your own food. If a drop doesn't fill, you still get your meal at the normal fee.</p>
+   <div class="stats"><div><b>${total}</b>students in drops today</div><div><b>${S.drops.length}</b>open drops</div><div><b>₹17</b>avg saved / meal</div></div></div>
+  <div class="entry">
+   <button data-go="create"><div class="ic" style="background:var(--or-l)">${I.plus}</div><div><b>Start a drop</b><span>Pick a place + time</span></div></button>
+   <button data-go="tables"><div class="ic" style="background:#F1ECFB">${I.people}</div><div><b>Pulse Tables</b><span>Off-peak, split upfront</span></div></button>
+  </div>
+  <button class="match" data-act="open" data-id="d1" style="width:calc(100% - 32px);text-align:left"><div class="ai">${I.spark}</div><div class="tx"><b>Pulse Match for you:</b> Juhu Bowl Co. fits your ₹150 budget, veg preference and your 12:55 class break. <b>86% likely</b> to hit free delivery.</div><span class="go">Join</span></button>
+  <div class="sec"><h3>Meal windows</h3><div class="sub">Drops are timed around class breaks. Cut-off is 35 min before handoff.</div></div>
+  <div class="win">${WINDOWS.map(x=>`<button class="wbtn ${x.id===S.win?'on':''} ${x.off?'off':''}" data-act="win" data-id="${x.id}"><div class="t">${x.t}</div><div class="n">${x.n}${x.off?' · '+x.off:''}</div></button>`).join('')}</div>
+  <div class="chips">
+   ${[['all','Any budget'],['0-100','Under ₹100'],['100-150','₹100–150'],['150-250','₹150+']].map(([k,l])=>`<button class="chip ${S.budget===k?'on':''}" data-act="budget" data-id="${k}">${l}</button>`).join('')}
+   <button class="chip ${S.veg?'on':''}" data-act="veg"><span class="vb v"><i></i></span>Veg options</button>
+  </div>
+  <div class="chips">${[['all','All'],['bowl','Bowls'],['thali','Thali'],['biryani','Biryani'],['dosa','South Indian'],['wrap','Rolls'],['noodle','Chinese'],['salad','Salads'],['chai','Chai & snacks']].map(([k,l])=>`<button class="chip ${S.cuis===k?'on':''}" data-act="cuis" data-id="${k}">${l}</button>`).join('')}</div>
+  <div class="sec"><h3>${w.off?'Late-night drops':'Open drops · '+w.n+' '+w.t}</h3><div class="sub">${w.off?'Opens automatically during exam weeks (Pulse Match forecast).':`${list.length} drops · sorted by Pulse Match fit`}</div></div>
+  <div class="drops">${w.off?`<div class="card empty">No late-night drops this week.<br>They switch on in exam weeks, when demand after 10 PM is high enough to fill a drop.</div>`:(list.length?list.map(dropCard).join(''):`<div class="card empty">No drops match these filters.<br><button class="btn sm mt12" data-act="clear">Clear filters</button></div>`)}</div>`;
+};
+V.drop=()=>{
+  const d=drop(),r=R[d.r],w=WINDOWS.find(x=>x.id===d.w),t=tierOf(d.j);
+  const items=r.menu.filter(m=>S.pref==='all'||(S.pref==='veg'&&m.v)||(S.pref==='jain'&&m.jain)||(S.pref==='nonveg'&&!m.v));
+  const rung=(i,q,v)=>`<div class="rung ${t>=i?'done':(t+1===i?'next':'')}"><div class="q">${q}</div><div class="v">${v}</div></div>`;
+  const n=cartCount(),tot=cartTotal();
+  return `<div class="sh"><button class="back" data-act="back">${I.back}</button><div><div class="tt">${r.n}</div><div class="ts">${w.n} drop · handoff ${w.t} · ${POINTS[d.pt].n.replace('Pulse Point · ','')}</div></div><span class="r"><span class="rating">${I.star}${r.rt}</span></span></div>
+  <div class="dhead"><div class="row">${thumb(r.k,56,56)}<div style="flex:1"><div style="font-weight:700">${r.c}</div><div class="small">${r.km} km · batch-cooked from 12:45 · one rider to the gate</div></div></div>
+   <div class="mt12">${progress(d.j)}</div>
+   <div class="ladder">${rung(1,'5 orders','₹5 delivery')}${rung(2,'10 orders','Free delivery')}${rung(3,'15 orders','Free + 10% off')}</div>
+  </div>
+  <div class="blk"><h4>Your budget <small id="bmaxl">up to ₹${S.bmax}</small></h4>
+   <input type="range" min="80" max="250" step="10" value="${S.bmax}" data-act="bmax"><div class="rng"><span>₹80</span><span>Items above budget are dimmed</span><span>₹250</span></div>
+   <div class="toggle mt12">${[['all','All'],['veg','Veg'],['jain','Jain'],['nonveg','Non-veg']].map(([k,l])=>`<button class="chip ${S.pref===k?'on':''}" data-act="pref" data-id="${k}">${l}</button>`).join('')}</div>
+  </div>
+  <div class="blk"><h4>Menu <small>${items.length} items · all marked "travels well" are boxed for batch</small></h4>
+   ${items.map(m=>{const q=S.cart[m.id]||0,over=m.p>S.bmax;return `<div class="item ${over?'over':''}" data-p="${m.p}"><div class="info"><span class="vb ${m.v?'v':'n'}"><i></i></span>${m.jain?'<span class="small">Jain</span>':''}<div class="in">${m.n}</div><div class="ip">₹${m.p}</div><div class="idesc">${m.d}</div>${m.tw?'<span class="badge">Travels well</span>':''}</div>
+    <div class="addw"><div class="ipic" style="background:linear-gradient(135deg,${GRAD[r.k][0]},${GRAD[r.k][1]})">${FOOD[r.k]}</div>${q?`<div class="add"><span data-act="dec" data-id="${m.id}">−</span><span>${q}</span><span data-act="inc" data-id="${m.id}">+</span></div>`:`<button class="add" data-act="inc" data-id="${m.id}">ADD</button>`}</div></div>`}).join('')}
+  </div>
+  <div class="blk"><h4>Collect at</h4><div class="pts">${Object.entries(POINTS).filter(([k])=>d.w==='dinner'?k==='pg':k!=='pg').map(([k,p])=>`<button class="pt ${S.pt===k?'on':''}" data-act="pt" data-id="${k}"><span class="rad"></span><div><b>${p.n}</b><span>${p.d}</span></div></button>`).join('')}</div>
+   <div class="note b mt12">${I.infob}<div>Handoff window <b>${w.t.replace(' PM','')}–${d.w==='lunch'?'1:25':d.w==='snack'?'4:55':'8:25'} PM</b>. You'll get a code when your batch reaches the gate.</div></div></div>
+  <div style="height:70px"></div>
+  ${n?`<div class="sticky"><button class="cartbar" data-go="pool"><div class="a">${n} item${n>1?'s':''} · within budget<b>₹${tot}</b></div><div class="b">See the pool ›</div></button></div>`:''}`;
+};
+V.pool=()=>{
+  const d=drop(),r=R[d.r],w=WINDOWS.find(x=>x.id===d.w);
+  const youIn=S.joined===d.id, j=d.j+(youIn?0:1), t=tierOf(j), next=TIERS[t+1];
+  const R2=84,C=2*Math.PI*R2,frac=Math.min(1,j/18);
+  const ticks=[5,10,15].map(v=>{const a=v/18*2*Math.PI;return `<circle cx="${95+R2*Math.cos(a)}" cy="${95+R2*Math.sin(a)}" r="4" fill="#fff" stroke="#C3C4CA" stroke-width="1.5"/>`}).join('');
+  const food=cartTotal()||154, fee=TIERS[t].fee, bundle=t===3?food*.1:0, bill=food-bundle+PFEE+fee, std=food+PFEE+STD_DEL;
+  const av=Array.from({length:Math.min(6,j)},(_,i)=>`<span class="jn" style="background:${JN_COLORS[i%8]}">${['RS','KM','AP','VJ','NB','TS'][i]}</span>`).join('');
+  return `<div class="sh"><button class="back" data-act="back">${I.back}</button><div><div class="tt">Live demand pool</div><div class="ts">${r.n} · ${w.n} ${w.t}</div></div><button class="r btn ghost sm" data-act="invite">${I.share} Invite</button></div>
+  <div class="poolhero">
+   <div class="ring"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="${R2}" fill="none" stroke="#EEEEF2" stroke-width="14"/><circle cx="95" cy="95" r="${R2}" fill="none" stroke="url(#gr)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}" style="transition:stroke-dashoffset .7s"/>${ticks}<defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#FFB37A"/><stop offset="1" stop-color="#FC8019"/></linearGradient></defs></svg>
+    <div class="ctr"><div class="num">${j}</div><div class="of">students in this drop${youIn?'':'<br>incl. you'}</div><div class="tg">${tierChip(j)}</div></div></div>
+   <div class="cdbig">${I.clock} Cut-off ${w.cut} PM · <b id="cd">${mmss(S.cdSec)}</b> left</div>
+   <div class="joiners">${av}${j>6?`<span class="jn more">+${j-6}</span>`:''}</div>
+   <div class="feed" id="feed">${S.feed||'Anonymous: only school and year are shown to others.'}</div>
+  </div>
+  <div class="blk"><h4>What you pay right now</h4>
+   <div class="kv"><span class="k">Your food (${cartCount()||2} items)</span><span>${rupee(food)}</span></div>
+   ${t===3?`<div class="kv"><span class="k">Drop Bundle −10% (restaurant-funded)</span><span class="g">−${rupee(bundle)}</span></div>`:''}
+   <div class="kv"><span class="k">Delivery fee</span><span>${fee<STD_DEL?`<span class="s">₹${STD_DEL}</span>`:''}${fee?rupee(fee):'<span class="g">FREE</span>'}</span></div>
+   <div class="kv"><span class="k">Platform fee</span><span>${rupee(PFEE)}</span></div>
+   <div class="kv tot"><span>You pay</span><span>${rupee(bill)}</span></div>
+   ${std-bill>0?`<div class="note g mt8">${I.shield}<div>You save <b>${rupee(std-bill)}</b> vs ordering this alone right now.${next?` If ${next.n-j} more join before ${w.cut}, you'll save more, refunded automatically.`:''}</div></div>`:`<div class="note o mt8">${I.info}<div>${next.n-j} more students unlock ${next.lab.toLowerCase()}. Your price can only go down from here.</div></div>`}
+  </div>
+  <div class="blk"><h4>Next unlock</h4>${next?`<div class="row"><div style="flex:1">${progress(j)}</div></div><div class="small mt8">Share the drop in your class group. Friends join on their own and pay only for themselves.</div>`:'<div class="small">All tiers unlocked. Nice work, campus.</div>'}</div>
+  <div style="height:76px"></div>
+  <div class="sticky"><button class="btn block" data-go="${youIn?'track':'checkout'}">${youIn?'Track my drop':'Lock my spot · '+rupee(bill)}</button></div>`;
+};
+V.checkout=()=>{
+  const d=drop(),r=R[d.r],w=WINDOWS.find(x=>x.id===d.w),j=d.j+1,t=tierOf(j);
+  const food=cartTotal()||154,fee=TIERS[t].fee,bundle=t===3?food*.1:0,bill=food-bundle+PFEE+fee,std=food+PFEE+STD_DEL;
+  const lines=Object.entries(S.cart).map(([k,q])=>{const m=r.menu.find(x=>x.id===k);return `<div class="kv"><span class="k"><span class="vb ${m.v?'v':'n'}"><i></i></span>${m.n} × ${q}</span><span>₹${m.p*q}</span></div>`}).join('')||'<div class="kv"><span class="k">Paneer Tikka Rice Bowl × 1</span><span>₹149</span></div>';
+  return `<div class="sh"><button class="back" data-act="back">${I.back}</button><div><div class="tt">Checkout · just you</div><div class="ts">${r.n} · ${POINTS[S.pt].n}</div></div></div>
+  <div class="blk"><h4>Your order</h4>${lines}</div>
+  <div class="blk"><h4>Bill details <small>${tierChip(j)}</small></h4>
+   <div class="kv"><span class="k">Item total</span><span>${rupee(food)}</span></div>
+   ${t===3?`<div class="kv"><span class="k">Drop Bundle −10%</span><span class="g">−${rupee(bundle)}</span></div>`:''}
+   <div class="kv"><span class="k">Delivery fee (Tier ${t})</span><span>${fee<STD_DEL?`<span class="s">₹${STD_DEL}</span>`:''}${fee?rupee(fee):'<span class="g">FREE</span>'}</span></div>
+   <div class="kv"><span class="k">Platform fee</span><span>${rupee(PFEE)}</span></div>
+   <div class="kv tot"><span>To pay now</span><span>${rupee(bill)}</span></div>
+   <div class="small mt8">Ordering alone right now would cost ${rupee(std)}. <b style="color:var(--gr)">You save ${rupee(std-bill)}.</b></div>
+  </div>
+  <div class="blk"><h4>How a drop protects you</h4>
+   <div class="note g">${I.shield}<div><b>You pay only for your own food.</b> No one collects money or pays for the group.</div></div>
+   <div class="note o mt8">${I.info}<div><b>Price only goes down.</b> If the drop reaches the next tier by ${w.cut} PM, the difference is refunded to your payment method automatically.</div></div>
+   <div class="note b mt8">${I.infob}<div><b>If the drop doesn't reach 5 orders</b>, your meal is still delivered at ${w.t} at the standard ₹15 fee, never more than a normal order. Free cancellation until ${w.cut} PM.</div></div>
+  </div>
+  <div class="blk"><h4>Pay with</h4><div class="pay">
+   ${[['upi','UPI','Any UPI app · pay ₹'+Math.round(bill),'#4A63C9'],['card','Card','Debit / credit','#282C3F'],['wallet','Swiggy Money','Balance ₹210 (prototype)','#FC8019']].map(([k,n,s,c])=>`<button class="pm ${S.pay===k?'on':''}" data-act="pay" data-id="${k}"><span class="lg" style="background:${c}">${n.slice(0,3).toUpperCase()}</span><div><b>${n}</b><span>${s}</span></div></button>`).join('')}
+  </div></div>
+  <div style="height:76px"></div>
+  <div class="sticky"><button class="btn block" data-act="paynow">Pay ${rupee(bill)} · simulated</button></div>`;
+};
+V.track=()=>{
+  const d=drop(),r=R[d.r],w=WINDOWS.find(x=>x.id===d.w),k=S.track;
+  const steps=[
+   ['Drop locked','16 students · Tier 3 reached · ₹'+(Math.round((cartTotal()||154)*0.1*100)/100)+' bundle refund sent','12:40'],
+   ['Batch cooking',r.n+' is cooking 16 boxed orders together','12:46'],
+   ['Rider picked up','Ramesh R. · 2 insulated bags · 1 trip for the whole drop','1:02'],
+   ['At '+POINTS[S.pt].n.replace('Pulse Point · ',''),'Show your code at the orange Pulse Point flag','1:12'],
+   ['Collected','Enjoy your meal','1:14']];
+  if(k>=4)return V.done();
+  return `<div class="sh"><button class="back" data-go="home" data-root="1">${I.back}</button><div><div class="tt">Your drop · ${w.t}</div><div class="ts">${r.n} → ${POINTS[S.pt].n}</div></div><button class="r btn ghost sm" data-act="next">Next step ›</button></div>
+  <div class="map"><svg viewBox="0 0 390 190" preserveAspectRatio="xMidYMid slice">
+    <rect width="390" height="190" fill="#E7EDF1"/>
+    <path d="M0 140 L390 110" stroke="#fff" stroke-width="16"/><path d="M120 0 L150 190" stroke="#fff" stroke-width="12"/><path d="M260 0 L240 190" stroke="#fff" stroke-width="12"/><path d="M0 50 L390 70" stroke="#fff" stroke-width="9"/>
+    <rect x="290" y="20" width="80" height="60" rx="6" fill="#D9E6DA"/><text x="330" y="54" text-anchor="middle" font-size="10" fill="#5B7A5E" font-family="DM Sans,Arial">NMIMS</text>
+    <path d="M60 150 C 120 130, 180 120, 300 90" stroke="#FC8019" stroke-width="4" fill="none" stroke-dasharray="${k>=2?'0':'6 6'}"/>
+    <circle cx="60" cy="150" r="11" fill="#282C3F"/><text x="60" y="154" text-anchor="middle" font-size="10" fill="#fff" font-family="Arial" font-weight="700">R</text>
+    <circle cx="300" cy="90" r="12" fill="#FC8019"/><text x="300" y="94" text-anchor="middle" font-size="10" fill="#fff" font-family="Arial" font-weight="700">P</text>
+    ${k>=2?`<g transform="translate(${k>=3?288:175},${k>=3?78:116})"><circle r="13" fill="#fff" stroke="#1BA672" stroke-width="3"/><path d="M-6 2h12M-4-3h8" stroke="#1BA672" stroke-width="2.4" stroke-linecap="round"/></g>`:''}
+    <text x="60" y="176" text-anchor="middle" font-size="10.5" fill="#3D4152" font-family="DM Sans,Arial">${r.n}</text>
+    <text x="300" y="118" text-anchor="middle" font-size="10.5" fill="#3D4152" font-family="DM Sans,Arial">Gate 1 Pulse Point</text>
+  </svg></div>
+  <div class="blk"><div class="row"><div><div style="font-size:22px;font-weight:700">${['Arriving 1:12 PM','Arriving 1:12 PM','Arriving in 9 min','At the gate now'][k]}</div><div class="small">${['Drop locked with 16 students','Cooked in one batch, boxed to travel','One rider, two bags, one trip','Handoff window 1:10–1:25 PM'][k]}</div></div></div>
+   ${k>=3?`<div class="otp mt12"><div><small>Show this at the Pulse Point</small><div class="code">4821</div></div><div style="text-align:right"><small>Bag 2 · Box 7</small><div style="font-weight:700">Ramesh R.</div></div></div>`:''}
+  </div>
+  <div class="blk"><h4>Status</h4><div class="steps">${steps.map((s,i)=>`<div class="st ${i<k?'done':(i===k?'cur done':'')}" style="${i===k?'':''}"><div class="dt">${i<k?I.check:''}</div><div><b>${s[0]}</b><span>${s[1]}</span></div><span class="tm">${i<=k?s[2]:''}</span></div>`).join('').replace(/class="st cur done"/g,'class="st cur"')}</div></div>
+  <div class="blk"><h4>Why one trip?</h4><div class="small" style="line-height:1.5">All 16 orders in this drop come from one kitchen to one gate, so one rider brings them together. That is what makes delivery free for everyone, not a discount.</div></div>`;
+};
+V.done=()=>{
+  const food=cartTotal()||154,saved=Math.round((STD_DEL+food*.1)*100)/100;
+  return `<div class="sh"><button class="back" data-go="home" data-root="1">${I.back}</button><div><div class="tt">Collected</div><div class="ts">Lunch drop · Gate 1</div></div></div>
+  <div class="blk done-card"><div class="big">${I.check}</div><div style="font-size:20px;font-weight:700">Enjoy your lunch, Aanya</div><div class="small mt8">Collected at 1:14 PM, on time for your 1:30 class</div>
+   <div class="me-stat"><div><b>${rupee(saved)}</b>saved on this meal</div><div><b>₹${Math.round(60+saved)}</b>saved this month</div><div><b>16</b>students in your drop</div></div>
+   <div class="mt16" style="font-weight:700">How was the food?</div><div class="stars">${[1,2,3,4,5].map(i=>`<button data-act="rate" data-id="${i}">${I.starO(i<=S.rating)}</button>`).join('')}</div></div>
+  <div class="blk"><h4>Make it a standing drop?</h4><div class="small" style="line-height:1.5">Auto-join the Juhu Bowl Co. lunch drop every Tue & Thu. We'll ask you to confirm your items by 12:30 each time; skip any day in one tap.</div>
+   <button class="btn ${S.standing?'dark':''} block mt12" data-act="standing">${S.standing?'Standing drop on · Tue & Thu':'Turn on standing drop'}</button></div>
+  <div class="pad"><button class="btn ghost block" data-go="home" data-root="1">Back to Pulse</button></div>`;
+};
+V.create=()=>{
+  const sel=S.newR||'r6';
+  return `<div class="sh"><button class="back" data-act="back">${I.back}</button><div><div class="tt">Start a drop</div><div class="ts">Others on campus can join it</div></div></div>
+  <div class="blk"><h4>Restaurant</h4><div class="pts">${['r6','r8','r4','r2'].map(k=>`<button class="pt ${sel===k?'on':''}" data-act="newr" data-id="${k}"><span class="rad"></span>${thumb(R[k].k,40,40)}<div><b>${R[k].n}</b><span>${R[k].c} · from ₹${minPrice(k)}</span></div></button>`).join('')}</div></div>
+  <div class="blk"><h4>Window</h4><div class="toggle">${WINDOWS.filter(w=>!w.off).map(w=>`<button class="chip ${(S.newW||'snack')===w.id?'on':''}" data-act="neww" data-id="${w.id}">${w.n} · ${w.t}</button>`).join('')}</div>
+   <h4 class="mt16">Pulse Point</h4><div class="toggle">${['g1','g2','pg'].map(k=>`<button class="chip ${(S.newP||'g1')===k?'on':''}" data-act="newp" data-id="${k}">${POINTS[k].n.replace('Pulse Point · ','')}</button>`).join('')}</div></div>
+  <div class="blk"><div class="match" style="margin:0;box-shadow:none"><div class="ai">${I.spark}</div><div class="tx"><b>Pulse Match forecast:</b> ${R[sel].n} at this time and gate usually draws 9–13 orders. <b>${sel==='r6'?72:sel==='r8'?64:sel==='r4'?58:81}% chance</b> to reach free delivery. Suggested cut-off: 35 min before handoff.</div></div></div>
+  <div class="pad"><button class="btn block" data-act="mkdrop">Create drop & add my order</button><div class="small mt8" style="text-align:center">Your drop appears to students whose budget, diet and timetable fit.</div></div>`;
+};
+V.mydrops=()=>{
+  const cur=S.joined?drop(S.joined):null;
+  return `<div class="sh"><div style="padding-left:8px"><div class="tt">My drops</div><div class="ts">Current and past drops</div></div></div>
+  <div class="drops" style="padding-top:12px">
+  ${cur?`<button class="drop" data-go="track"><div class="top">${thumb(R[cur.r].k)}<div><div class="nm">${R[cur.r].n}</div><div class="meta">Today · Lunch 1:15 PM · Gate 1</div><div class="meta" style="margin-top:5px">${tierChip(cur.j)}</div></div></div><div class="foot"><span class="cd">${I.clock}${S.track>=4?'Collected':'In progress'}</span><span class="btn sm">Track</span></div></button>`:`<div class="card empty">No active drop. Join one from the Pulse tab.</div>`}
+  <div class="sec" style="padding:4px 0 0"><h3>Past drops</h3></div>
+  ${S.myDrops.map(m=>`<div class="drop"><div class="top">${thumb(R[m.r].k,48,48)}<div style="flex:1"><div class="nm" style="font-size:14px">${R[m.r].n}</div><div class="meta">${m.w} · ${m.n} students</div></div><div style="text-align:right"><div class="small">You saved</div><b style="color:var(--gr)">₹${m.saved}</b></div></div></div>`).join('')}
+  </div>`;
+};
+V.me=()=>`<div class="sh"><div style="padding-left:8px"><div class="tt">Aanya · SBM, 2nd year</div><div class="ts">NMIMS Mumbai · student verified (prototype)</div></div></div>
+  <div class="blk"><h4>This month</h4><div class="me-stat"><div><b>₹${60+(S.track>=4?30:0)}</b>saved</div><div><b>${3+(S.track>=4?1:0)}</b>drops</div><div><b>${S.standing?'On':'Off'}</b>standing drop</div></div></div>
+  <div class="blk"><h4>Pulse Match preferences</h4><div class="small" style="line-height:1.6">Budget: up to ₹150 per meal<br>Diet: vegetarian, no mushrooms<br>Breaks: Mon/Wed 1:00–1:45 · Tue/Thu 12:55–1:30 (from timetable)<br>Usual point: Gate 1</div></div>
+  <div class="blk"><h4>Privacy</h4><div class="small" style="line-height:1.6">Other students see only your school and year in a drop. Restaurants see order counts by window, never your identity.</div></div>`;
+V.tables=()=>{
+  const list=TABLES.filter(t=>t.pp<=S.tbudget&&t.max>=S.tsize);
+  return `<div class="sh"><button class="back" data-go="home" data-root="1">${I.back}</button><div><div class="tt">Pulse Tables</div><div class="ts">Off-peak group tables on Dineout · each pays own share</div></div></div>
+  <div class="blk"><h4>Budget per person <small id="tbl">up to ₹${S.tbudget}</small></h4><input type="range" min="200" max="800" step="25" value="${S.tbudget}" data-act="tbudget"><div class="rng"><span>₹200</span><span>₹800</span></div>
+   <div class="row mt12"><div style="flex:1"><div style="font-weight:700;font-size:14px">Group size</div><div class="small">Everyone pays at booking</div></div><div class="stepper"><button data-act="tsz" data-id="-1">−</button><b>${S.tsize}</b><button data-act="tsz" data-id="1">+</button></div></div>
+   <div class="toggle mt12">${['Mon','Tue','Wed','Thu','Fri'].map(dd=>`<button class="chip ${S.tday===dd?'on':''}" data-act="tday" data-id="${dd}">${dd}</button>`).join('')}</div></div>
+  <div class="drops">${list.length?list.map(t=>`<div class="tcard"><div class="img" style="background:linear-gradient(135deg,${GRAD[t.k][0]},${GRAD[t.k][1]})"><span class="off">Off-peak · ${Math.round((1-t.pp/t.reg)*100)}% below dinner</span><div class="pp">₹${t.pp} <small>/ person</small></div></div>
+   <div class="bd"><div class="row"><b style="font-size:15px">${t.n}</b><span class="sp"></span><span class="small">up to ${t.max}</span></div><div class="small">${t.a}</div><div class="small mt8" style="color:var(--ink2)">Includes: ${t.inc}</div>
+   <div class="slots">${t.slots.map(s=>`<button class="slot ${t.full.includes(s)?'full':''} ${S.ttable===t.id&&S.tslot===s?'on':''}" data-act="slot" data-id="${t.id}|${s}">${s} PM</button>`).join('')}</div></div></div>`).join(''):`<div class="card empty">No tables for ${S.tsize} under ₹${S.tbudget}/person. Try a higher budget.</div>`}</div>
+  ${S.ttable?`<div class="sticky"><button class="btn block" data-go="tablebook">Book ${TABLES.find(t=>t.id===S.ttable).n} · ${S.tday} ${S.tslot} PM ›</button></div>`:''}`;
+};
+V.tablebook=()=>{
+  const t=TABLES.find(x=>x.id===S.ttable)||TABLES[0],slot=S.tslot||'4:00';
+  const names=[['You (Aanya)',1],['Kabir',1],['Riya',S.tbooked?1:0],['Ishaan',0],['Meher',S.tbooked?1:0],['Dev',0],['Tara',0],['Zoya',0],['Arjun',0],['Neel',0],['Sana',0],['Om',0]].slice(0,S.tsize);
+  const paid=names.filter(n=>n[1]).length,need=Math.ceil(S.tsize*.66);
+  return `<div class="sh"><button class="back" data-act="back">${I.back}</button><div><div class="tt">${t.n}</div><div class="ts">${S.tday} · ${slot} PM · table for ${S.tsize}</div></div></div>
+  <div class="blk"><div class="row"><div style="flex:1"><div style="font-size:24px;font-weight:700">₹${t.pp}<span class="small"> / person</span></div><div class="small">${t.inc} · dinner price ≈ ₹${t.reg}</div></div>${thumb(t.k,56,56)}</div>
+   <div class="note o mt12">${I.info}<div><b>Table confirms at ${need} of ${S.tsize} paid.</b> Each person pays their own ₹${t.pp} from the invite link. If fewer than ${need} pay by 9 PM tonight, everyone is refunded automatically.</div></div></div>
+  <div class="blk"><h4>Your group <small>${paid}/${S.tsize} paid</small></h4><div class="bar" style="margin-bottom:10px"><div class="fill" style="width:${paid/S.tsize*100}%"></div><span class="tick" style="left:calc(${need/S.tsize*100}% - 1px)"></span></div>
+   <div class="ppl">${names.map((n,i)=>`<div class="pp"><span class="av" style="background:${JN_COLORS[i%8]}">${n[0][0]}</span><b>${n[0]}</b><span class="s ${n[1]?'paid':'wait'}">${n[1]?'Paid ₹'+t.pp:'Invited'}</span></div>`).join('')}</div></div>
+  <div class="blk"><h4>Why it works for the restaurant</h4><div class="small" style="line-height:1.5">3–6 PM tables are usually empty. A pre-paid group at a fixed per-person price fills that slot, which is why the menu is cheaper than at dinner.</div></div>
+  <div style="height:76px"></div>
+  <div class="sticky">${paid>=need?`<button class="btn block" style="background:var(--gr);box-shadow:none" data-go="home" data-root="1">Table confirmed · see you ${S.tday} ${slot} PM</button>`:`<button class="btn block" data-act="tinvite">Share invite link · ${need-paid} more to confirm</button>`}</div>`;
+};
+
+/* ---------- render ---------- */
+function render(){
+  $('#view').innerHTML=(V[S.screen]||V.home)()+modal();
+  nav();
+}
+function modal(){
+  if(S.modal==='invite'){const d=drop(),r=R[d.r],w=WINDOWS.find(x=>x.id===d.w);
+    return `<div class="modal" data-act="close"><div class="sheet" data-stop="1"><h3>Invite to this drop</h3><div class="sub">Friends join on their own and pay only for themselves. No money changes hands between you.</div>
+    <div class="share">"${r.n} lunch drop at Gate 1, ${w.t}. We're at ${d.j+(S.joined===d.id?0:1)} — 15 unlocks free delivery + 10% off. Order your own by ${w.cut}: swiggy.link/pulse/nmims-${d.id} (prototype link)"</div>
+    <div class="apps"><div><i style="background:#25D366">W</i>WhatsApp</div><div><i style="background:#4A63C9">C</i>Class group</div><div><i style="background:#E1306C">I</i>Instagram</div><div><i style="background:#686B78">⧉</i>Copy</div></div>
+    <button class="btn block" data-act="close">Done</button></div></div>`}
+  return '';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-go],[data-act]');if(!el)return;
+  if(el.classList.contains('modal')&&e.target.closest('[data-stop]'))return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(el.dataset.go){ if(el.dataset.drop)S.cur=el.dataset.drop;
+    if(el.dataset.go==='pool'&&!cartCount())S.cart={a:1,e:1};
+    if(el.dataset.go==='checkout'&&!cartCount())S.cart={a:1,e:1};
+    if(el.dataset.go==='track'&&!S.joined){S.cart=cartCount()?S.cart:{a:1,e:1};joinNow();}
+    if(el.dataset.go==='tablebook'&&!S.ttable){S.ttable='t1';S.tslot='4:00'}
+    if(el.dataset.root){S.hist=[]} go(el.dataset.go,!el.dataset.root); return;}
+  switch(a){
+   case 'back':back();break;
+   case 'open':S.cur=id;S.cart=S.joined===id?S.cart:{};go(S.joined===id?'pool':'drop');break;
+   case 'win':S.win=id;render();break;
+   case 'budget':S.budget=id;render();break;
+   case 'veg':S.veg=!S.veg;render();break;
+   case 'cuis':S.cuis=id;render();break;
+   case 'clear':S.budget='all';S.veg=false;S.cuis='all';render();break;
+   case 'pref':S.pref=id;render();break;
+   case 'inc':S.cart[id]=(S.cart[id]||0)+1;render();break;
+   case 'dec':S.cart[id]=Math.max(0,(S.cart[id]||0)-1);if(!S.cart[id])delete S.cart[id];render();break;
+   case 'pt':S.pt=id;render();break;
+   case 'invite':S.modal='invite';render();break;
+   case 'close':S.modal=null;render();break;
+   case 'pay':S.pay=id;render();break;
+   case 'paynow':joinNow();toast(I.check,'Spot locked · payment simulated','You\'re #'+drop().j+' in this drop. Watch it fill.');S.hist=['home'];go('pool',false);break;
+   case 'next':S.track=Math.min(4,S.track+1);if(S.track===3)toast(I.bag,'Your batch is at Gate 1','Show code 4821 at the Pulse Point flag');render();break;
+   case 'rate':S.rating=+id;render();break;
+   case 'standing':S.standing=!S.standing;render();break;
+   case 'newr':S.newR=id;render();break;
+   case 'neww':S.newW=id;render();break;
+   case 'newp':S.newP=id;render();break;
+   case 'mkdrop':{S.feed='';const nid='d'+(S.drops.length+1);S.drops.push({id:nid,r:S.newR||'r6',w:S.newW||'snack',pt:S.newP||'g1',j:0,match:72});S.cur=nid;S.cart={};S.win=S.newW||'snack';S.hist=['home'];go('drop',false);toast(I.plus,'Drop created','Now add your items. Pulse Match is showing it to students who fit.');break;}
+   case 'tsz':S.tsize=Math.min(12,Math.max(2,S.tsize+(+id)));render();break;
+   case 'tday':S.tday=id;render();break;
+   case 'slot':{const [t,s]=id.split('|');const tb=TABLES.find(x=>x.id===t);if(tb.full.includes(s))return;S.ttable=t;S.tslot=s;render();break;}
+   case 'tinvite':S.tbooked=true;toast(I.people.replace('#7B4DD6','#fff'),'Riya and Meher paid','Table confirmed: each paid their own share');render();break;
+   case 'reset':clearInterval(sim);fresh();render();break;
+  }
+});
+document.addEventListener('input',e=>{
+  const a=e.target.dataset.act;
+  if(a==='bmax'){S.bmax=+e.target.value;$('#bmaxl').textContent='up to ₹'+S.bmax;document.querySelectorAll('.item[data-p]').forEach(it=>it.classList.toggle('over',+it.dataset.p>S.bmax));}
+  if(a==='tbudget'){S.tbudget=+e.target.value;$('#tbl').textContent='up to ₹'+S.tbudget;}
+});
+document.addEventListener('change',e=>{
+  const a=e.target.dataset.act;
+  if(a==='tbudget'){const y=$('#view').scrollTop;render();$('#view').scrollTop=y;}
+});
+function joinNow(){const d=drop();if(S.joined!==d.id){d.j+=1;S.joined=d.id;S.paid=true;startSim();}}
+let tt;function toast(ic,b,s){const t=$('#toast');t.querySelector('.ti').innerHTML=ic;t.querySelector('b').textContent=b;t.querySelector('span').textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+/* simulated joins after you lock a spot */
+let sim;
+function startSim(){clearInterval(sim);let n=0;sim=setInterval(()=>{const d=drop(S.joined);if(!d||d.j>=17||n>4){clearInterval(sim);return}
+  const before=tierOf(d.j);d.j+=1;n++;S.feed=`<b>${JN_TAG[(d.j+n)%8]}</b> just joined`;
+  if(tierOf(d.j)>before){celebrate(tierOf(d.j))}
+  if(S.screen==='pool'||S.screen==='home'){const y=$('#view').scrollTop;render();$('#view').scrollTop=y}},2600)}
+function celebrate(t){const scr=$('#screen');const c=document.createElement('div');c.className='confetti';c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#FC8019','#1BA672','#FFB37A','#4A63C9','#F7C948'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');scr.appendChild(c);
+  const u=document.createElement('div');u.className='unlock';u.innerHTML=`<div class="ui">${t===3?I.gift:I.bolt}</div><div><b>Tier ${t} unlocked: ${TIERS[t].lab}</b><span>${t===3?'Restaurant-funded 10% off. Your refund is on its way.':'Everyone in this drop pays less.'}</span></div>`;scr.appendChild(u);
+  setTimeout(()=>{c.remove();u.remove()},2600)}
+/* countdown */
+setInterval(()=>{if(document.body.classList.contains('shot'))return;S.cdSec=Math.max(0,S.cdSec-1);const el=$('#cd');if(el)el.textContent=mmss(S.cdSec);
+  if(S.screen==='home'){document.querySelectorAll('.drop .cd b').forEach(b=>{if(b.textContent.includes(':'))b.textContent=mmss(S.cdSec)})}},1000);
+
+/* deterministic states for screenshots: ?shot=home|drop|pool|checkout|track|tables|tablebook */
+(function(){const p=new URLSearchParams(location.search),sh=p.get('shot');if(!sh){render();return}
+  document.body.classList.add('shot');S.cdSec=23*60+41;
+  if(sh==='home'){}
+  if(sh==='drop'){S.cur='d1';S.cart={a:1,e:1};S.bmax=160;S.pref='all';S.screen='drop'}
+  if(sh==='pool'){S.cur='d1';S.cart={a:1,e:1};S.screen='pool';S.feed='<b>MPSTME · 3rd yr</b> just joined'}
+  if(sh==='checkout'){S.cur='d1';S.cart={a:1,e:1};S.drops[0].j=14;S.screen='checkout'}
+  if(sh==='track'){S.cur='d1';S.cart={a:1,e:1};S.joined='d1';S.drops[0].j=16;S.track=3;S.screen='track'}
+  if(sh==='done'){S.cur='d1';S.cart={a:1,e:1};S.joined='d1';S.drops[0].j=16;S.track=4;S.rating=5;S.screen='track'}
+  if(sh==='tables'){S.screen='tables';S.ttable='t1';S.tslot='4:00'}
+  if(sh==='tablebook'){S.screen='tablebook';S.ttable='t1';S.tslot='4:00';S.tday='Thu'}
+  if(sh==='create'){S.screen='create'}
+  render();
+  if(p.get('scroll'))$('#view').scrollTop=+p.get('scroll');
+})();
+</script>
+</body>
+</html>
